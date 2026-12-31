@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from dotenv import load_dotenv
 from google import genai
 import chromadb
-
+from fastapi.responses import FileResponse
 load_dotenv()
 app = FastAPI(title="OU B.E. CSE Syllabus RAG")
 
@@ -16,6 +16,13 @@ collection = db.get_or_create_collection(name="ou_syllabus")
 class QueryRequest(BaseModel):
     question: str
 
+@app.get("/")
+def serve_ui():
+    return FileResponse("static/index.html")
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 @app.post("/ask")
 def ask_syllabus(req: QueryRequest):
